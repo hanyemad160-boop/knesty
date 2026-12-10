@@ -10,8 +10,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- PeerJS for Real-Time P2P Connection over Internet -->
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <!-- Tone.js for Sound Effects -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <!-- Canvas Confetti -->
@@ -104,7 +102,7 @@
             <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="requestReturnHome()">
                 <div id="header-logo-box" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0 overflow-hidden border border-amber-300/40">
                     <i id="header-default-icon" class="fa-solid fa-crown text-slate-950 text-xl"></i>
-                    <img id="header-logo-img" src="" alt="شعار المؤتمر" class="hidden w-full h-full object-cover">
+                    <img id="header-logo-img" src="" alt="شعار المؤتمر" class="hidden w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('header-default-icon').classList.remove('hidden');">
                 </div>
                 <div class="min-w-0">
                     <h1 id="header-conf-name" class="text-base sm:text-xl font-black text-white truncate">
@@ -143,8 +141,8 @@
         <!-- ========================================================= -->
         <section id="screen-landing" class="w-full max-w-4xl mx-auto text-center animate-slide-up py-4">
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs sm:text-sm font-bold mb-5">
-                <i class="fa-solid fa-wifi"></i>
-                <span>ربط مباشر بين شاشة العرض وهواتف الجروبات عبر الإنترنت</span>
+                <i class="fa-solid fa-cloud-bolt"></i>
+                <span>مزامنة لحظية مستقرة عبر قاعدة البيانات السحابية</span>
             </div>
 
             <h2 class="text-3xl sm:text-5xl font-black text-white mb-4 leading-tight">
@@ -572,12 +570,15 @@
             </div>
 
             <!-- Tabs -->
-            <div class="flex border-b border-slate-800 bg-slate-950/60 px-4 pt-2 gap-2">
+            <div class="flex flex-wrap border-b border-slate-800 bg-slate-950/60 px-4 pt-2 gap-2">
                 <button id="tab-btn-questions" onclick="switchSettingsTab('questions')" class="px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm bg-slate-900 text-amber-400 border-t border-x border-slate-700">
                     <i class="fa-solid fa-circle-question ml-1"></i> الأسئلة والشواهد الكتابية
                 </button>
                 <button id="tab-btn-branding" onclick="switchSettingsTab('branding')" class="px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white">
                     <i class="fa-solid fa-palette ml-1"></i> اسم وشعار المؤتمر والألوان
+                </button>
+                <button id="tab-btn-cloud" onclick="switchSettingsTab('cloud')" class="px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-database ml-1"></i> إعداد قاعدة البيانات السحابية
                 </button>
             </div>
 
@@ -605,7 +606,7 @@
                             <div>
                                 <label class="block text-xs font-bold text-slate-400 mb-1">الوقت (ثانية)</label>
                                 <input type="number" id="field-q-time" min="5" max="120" value="20" required
-                                    class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-amber-400 text-center text-sm font-black focus:border-amber-400 outline-none">
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-amber-400 text-center text-sm font-black focus:border-amber-400 outline-none">
                             </div>
                         </div>
 
@@ -668,10 +669,10 @@
                                 class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 text-sm font-bold focus:border-amber-400 outline-none">
                         </div>
 
-                        <!-- Logo Upload from Phone Gallery -->
+                        <!-- Logo Upload from Phone Gallery or URL -->
                         <div>
-                            <label class="block text-xs font-bold text-slate-300 mb-2">لوجو المؤتمر (اختر صورة من الهاتف)</label>
-                            <div class="flex items-center gap-4">
+                            <label class="block text-xs font-bold text-slate-300 mb-2">لوجو المؤتمر (اختر صورة من الهاتف أو ضع رابط صورة)</label>
+                            <div class="flex items-center gap-4 mb-3">
                                 <div id="brand-logo-preview" class="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
                                     <i class="fa-solid fa-image text-slate-600 text-2xl"></i>
                                 </div>
@@ -686,6 +687,8 @@
                                     </button>
                                 </div>
                             </div>
+                            <input type="url" id="brand-logo-url-input" onchange="handleLogoUrlChange(event)" placeholder="أو الصق رابط صورة اللوجو هنا (https://...)"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-xs focus:border-amber-400 outline-none" dir="ltr">
                         </div>
 
                         <!-- Color Theme Presets -->
@@ -710,9 +713,59 @@
                     </div>
                 </div>
 
+                <!-- TAB 3: FIREBASE REALTIME DATABASE CONFIGURATION -->
+                <div id="tab-content-cloud" class="hidden space-y-4">
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="flex items-start gap-3 p-3.5 rounded-xl bg-blue-950/50 border border-blue-500/30 text-xs text-blue-200 leading-relaxed">
+                            <i class="fa-solid fa-circle-info text-blue-400 text-lg shrink-0 mt-0.5"></i>
+                            <div>
+                                <p class="font-bold text-white mb-1">لماذا نستخدم قاعدة البيانات اللحظية؟</p>
+                                <p>
+                                    بدل الاتصال المباشر بين الهواتف الذي قد يتعثر في بعض الشبكات، تقوم قاعدة البيانات السحابية بتخزين الغرفة والفرق والأسئلة والإجابات لحظيًا ليتمكن أي هاتف من التحقق من الكود والدخول بثبات تام.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1">رابط قاعدة البيانات (Database URL) *</label>
+                            <input type="url" id="fb-db-url" placeholder="https://your-project-default-rtdb.firebaseio.com"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 text-xs font-mono focus:border-amber-400 outline-none" dir="ltr">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">API Key (اختياري للوضع العام)</label>
+                                <input type="text" id="fb-api-key" placeholder="AIzaSy..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono focus:border-amber-400 outline-none" dir="ltr">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Project ID (اختياري)</label>
+                                <input type="text" id="fb-project-id" placeholder="my-conference-quiz"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono focus:border-amber-400 outline-none" dir="ltr">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                            <button type="button" onclick="resetFirebaseToDefault()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">
+                                استعادة الإعداد الافتراضي
+                            </button>
+                            <button type="button" onclick="saveAndReconnectFirebase()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-black">
+                                حفظ وإعادة الاتصال بقاعدة البيانات
+                            </button>
+                        </div>
+
+                        <div class="border-t border-slate-800 pt-4 text-xs text-slate-400 space-y-1.5 leading-relaxed">
+                            <p class="font-bold text-amber-300">خطوات ربط قاعدة بيانات Firebase مجانية في دقيقتين:</p>
+                            <p>1. ادخل إلى <strong>console.firebase.google.com</strong> وأنشئ مشروعًا جديدًا.</p>
+                            <p>2. من القائمة الجانبية اختر <strong>Realtime Database</strong> ثم اضغط <strong>Create Database</strong> واختر وضع الاختبار (Test mode) للقراءة والكتابة.</p>
+                            <p>3. انسخ رابط قاعدة البيانات الذي ينتهي بـ <code>.firebaseio.com</code> وضعه في الحقل الأول بالأعلى ثم اضغط حفظ.</p>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Backup Export / Import -->
                 <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                    <span class="text-xs font-bold text-slate-300">حفظ نسخة احتياطية على هاتفك (الأسئلة + التصميم):</span>
+                    <span class="text-xs font-bold text-slate-300">حفظ نسخة احتياطية على هاتفك (الأسئلة + التصميم + الإعدادات):</span>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="exportFullBackup()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 text-xs font-bold border border-slate-700 flex items-center gap-1.5">
                             <i class="fa-solid fa-download"></i>
@@ -752,17 +805,30 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- JAVASCRIPT LOGIC (PEERJS REAL-TIME + STATE MANAGEMENT)    -->
+    <!-- JAVASCRIPT LOGIC (FIREBASE REALTIME + STATE MANAGEMENT)    -->
     <!-- ========================================================= -->
-    <script>
+    <script type="module">
+        import { initializeApp, deleteApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getDatabase, ref, set, update, remove, get, onValue, off
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
         // --- 1. DEFAULT DATA & LOCAL STORAGE ---
-        const STORAGE_KEY = 'conf_quiz_data_v2';
+        const STORAGE_KEY = 'conf_quiz_data_v3';
+
+        // Default Firebase Realtime Database configuration (can be overridden by user in Cloud tab)
+        const DEFAULT_FIREBASE_CONFIG = {
+            databaseURL: 'https://conference-quiz-live-default-rtdb.firebaseio.com',
+            apiKey: 'AIzaSyDemoKeyForConferenceQuiz',
+            projectId: 'conference-quiz-live'
+        };
 
         let appSettings = {
             confName: 'مسابقة المؤتمر التفاعلية',
             confSub: 'تنافس مباشر • السرعة تحسم النقاط',
             logoDataUrl: '',
             theme: 'theme-royal',
+            firebaseConfig: { ...DEFAULT_FIREBASE_CONFIG },
             questions: [
                 {
                     text: 'من هو التلميذ الذي مشى على الماء مع السيد المسيح؟',
@@ -795,15 +861,78 @@
             ]
         };
 
+        // Firebase Realtime Database instance
+        let fbApp = null;
+        let db = null;
+        let activeListeners = [];
+
+        function initFirebaseInstance() {
+            try {
+                const cfg = appSettings.firebaseConfig || DEFAULT_FIREBASE_CONFIG;
+                if (!cfg.databaseURL || !cfg.databaseURL.startsWith('http')) {
+                    setConnStatus('offline', 'إعداد قاعدة البيانات مطلوب');
+                    return false;
+                }
+
+                // Clean up previous app instance if re-initializing
+                getApps().forEach(appInstance => {
+                    try { deleteApp(appInstance); } catch (e) {}
+                });
+
+                fbApp = initializeApp({
+                    databaseURL: cfg.databaseURL.trim().replace(/\/+$/, ''),
+                    apiKey: (cfg.apiKey || 'demo-key').trim(),
+                    projectId: (cfg.projectId || 'conference-quiz').trim()
+                });
+                db = getDatabase(fbApp);
+
+                // Monitor Firebase connection state
+                const connectedRef = ref(db, '.info/connected');
+                onValue(connectedRef, (snap) => {
+                    if (snap.val() === true) {
+                        setConnStatus('online', 'متصل بالسحابة (جاهز)');
+                    } else {
+                        setConnStatus('connecting', 'جاري الاتصال بالسحابة...');
+                    }
+                }, (err) => {
+                    console.warn('Connection monitor error:', err);
+                    setConnStatus('offline', 'تحقق من إعدادات قاعدة البيانات');
+                });
+
+                return true;
+            } catch (err) {
+                console.error('Firebase init failed:', err);
+                setConnStatus('offline', 'خطأ في تهيئة قاعدة البيانات');
+                return false;
+            }
+        }
+
+        function cleanupRoomListeners() {
+            activeListeners.forEach(({ refObj, callback }) => {
+                try { off(refObj, 'value', callback); } catch (e) {}
+            });
+            activeListeners = [];
+        }
+
         function loadSavedSettings() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    appSettings = { ...appSettings, ...parsed };
+                    appSettings = {
+                        ...appSettings,
+                        ...parsed,
+                        firebaseConfig: {
+                            ...DEFAULT_FIREBASE_CONFIG,
+                            ...(parsed.firebaseConfig || {})
+                        }
+                    };
                 }
-            } catch (e) { console.warn('Storage load skipped'); }
+            } catch (e) {
+                console.warn('Storage load skipped');
+            }
             applyBrandingToUI();
+            initFirebaseInstance();
         }
 
         function persistSettings() {
@@ -850,39 +979,34 @@
             } catch (e) {}
         }
 
-        function toggleSound() {
+        window.toggleSound = function () {
             soundOn = !soundOn;
             document.getElementById('sound-icon').className = soundOn
                 ? 'fa-solid fa-volume-high text-amber-400'
                 : 'fa-solid fa-volume-xmark text-slate-500';
             showToast(soundOn ? 'تم تشغيل الصوت' : 'تم كتم الصوت', 'info');
-        }
+        };
 
-        // --- 3. PEERJS REAL-TIME NETWORKING ---
-        const PEER_PREFIX = 'confquiz26-';
-        let peer = null;
+        // --- 3. SHARED GAME STATE ---
         let role = null; // 'host' | 'player'
         let roomCode = '';
-
-        // Host networking state
-        let hostConnections = {}; // { peerId: DataConnection }
-        let teams = {}; // { peerId: { id, name, icon, score, lastGain, prevRank, answeredQ, answerIdx, timeMs } }
+        let teams = {}; // { teamId: { id, name, icon, score, lastGain, prevRank, answeredQ, answerIdx, timeMs } }
         let gameState = {
             status: 'lobby', // 'lobby' | 'question' | 'reveal' | 'leaderboard' | 'podium'
-            qIndex: 0,
-            qStartTime: 0
+            qIndex: 0
         };
         let timerInterval = null;
         let timeLeft = 20;
 
-        // Player networking state
-        let hostConn = null;
+        // Player state
+        let myTeamId = '';
         let selectedIcon = '🦁';
         let myTeamName = '';
         let myScore = 0;
         let currentQuestionPayload = null;
         let localQuestionStartTime = 0;
         let answeredCurrent = false;
+        let lastProcessedRoundKey = '';
 
         function setConnStatus(state, label) {
             const dot = document.getElementById('conn-dot');
@@ -897,119 +1021,97 @@
             }
         }
 
+        function ensureDbReady() {
+            if (!db) {
+                const ok = initFirebaseInstance();
+                if (!ok) {
+                    showToast('يرجى ضبط رابط قاعدة البيانات Firebase من تبويب الإعدادات أولاً.', 'error');
+                    return false;
+                }
+            }
+            return true;
+        }
+
         // --- 4. HOST SESSION & GAMEPLAY ---
-        function startHostSession() {
+        window.startHostSession = async function () {
+            if (!ensureDbReady()) return;
+
             role = 'host';
             roomCode = Math.floor(1000 + Math.random() * 9000).toString();
             teams = {};
-            hostConnections = {};
-            gameState = { status: 'lobby', qIndex: 0, qStartTime: 0 };
+            gameState = { status: 'lobby', qIndex: 0 };
+            cleanupRoomListeners();
 
             switchScreen('screen-host');
             setHostSubView('lobby');
             document.getElementById('host-pin-badge').textContent = roomCode;
             document.getElementById('lobby-huge-pin').textContent = roomCode;
             document.getElementById('host-total-q').textContent = appSettings.questions.length;
-
-            initHostPeer(roomCode);
-        }
-
-        function initHostPeer(code) {
-            if (peer) peer.destroy();
             setConnStatus('connecting', 'جاري إنشاء الغرفة...');
 
-            peer = new Peer(PEER_PREFIX + code, { debug: 1 });
-
-            peer.on('open', () => {
-                setConnStatus('online', 'متصل بالسحابة (جاهز)');
-                playSfx(['C4', 'E4', 'G4']);
-                showToast(`الغرفة جاهزة! كود الدخول: ${code}`, 'success');
-            });
-
-            peer.on('connection', (conn) => {
-                conn.on('open', () => {
-                    hostConnections[conn.peer] = conn;
-                    // Send branding info immediately
-                    conn.send({
-                        type: 'BRANDING',
+            try {
+                const roomRef = ref(db, `rooms/${roomCode}`);
+                await set(roomRef, {
+                    createdAt: Date.now(),
+                    status: 'lobby',
+                    qIndex: 0,
+                    branding: {
                         confName: appSettings.confName,
                         confSub: appSettings.confSub,
-                        logoDataUrl: appSettings.logoDataUrl
-                    });
+                        logoDataUrl: appSettings.logoDataUrl || ''
+                    },
+                    currentQuestion: null,
+                    roundResults: null
                 });
 
-                conn.on('data', (data) => {
-                    handleDataFromPlayer(conn, data);
-                });
+                setConnStatus('online', 'متصل بالسحابة (الغرفة نشطة)');
+                playSfx(['C4', 'E4', 'G4']);
+                showToast(`الغرفة جاهزة! كود الدخول: ${roomCode}`, 'success');
 
-                conn.on('close', () => {
-                    delete hostConnections[conn.peer];
-                    if (teams[conn.peer]) {
-                        showToast(`انقطع اتصال: ${teams[conn.peer].name}`, 'warning');
+                // Listen to teams joining & submitting answers in real-time
+                const teamsRef = ref(db, `rooms/${roomCode}/teams`);
+                const teamsCallback = (snapshot) => {
+                    const val = snapshot.val() || {};
+                    const prevCount = Object.keys(teams).length;
+                    teams = val;
+                    const newCount = Object.keys(teams).length;
+
+                    if (newCount > prevCount && gameState.status === 'lobby') {
+                        playSfx(['E5', 'G5'], '16n');
+                        const addedList = Object.values(teams);
+                        const latest = addedList[addedList.length - 1];
+                        if (latest) showToast(`انضم فريق: ${latest.name}`, 'success');
                     }
-                });
-            });
 
-            peer.on('error', (err) => {
-                console.error('Peer error:', err);
-                if (err.type === 'unavailable-id') {
-                    // Retry with new 4-digit code
-                    roomCode = Math.floor(1000 + Math.random() * 9000).toString();
-                    document.getElementById('host-pin-badge').textContent = roomCode;
-                    document.getElementById('lobby-huge-pin').textContent = roomCode;
-                    initHostPeer(roomCode);
-                } else {
-                    setConnStatus('offline', 'خطأ في الشبكة');
-                    showToast('تعذر الاتصال بالسحابة، تأكد من الإنترنت.', 'error');
-                }
-            });
-        }
-
-        function broadcastToPlayers(payload) {
-            Object.values(hostConnections).forEach(conn => {
-                if (conn && conn.open) {
-                    conn.send(payload);
-                }
-            });
-        }
-
-        function handleDataFromPlayer(conn, data) {
-            if (!data || !data.type) return;
-
-            if (data.type === 'JOIN') {
-                teams[conn.peer] = {
-                    id: conn.peer,
-                    name: String(data.name || 'فريق').slice(0, 22),
-                    icon: data.icon || '🦁',
-                    score: 0,
-                    lastGain: 0,
-                    prevRank: Object.keys(teams).length + 1,
-                    answeredQ: -1,
-                    answerIdx: null,
-                    timeMs: 0
+                    if (gameState.status === 'lobby') {
+                        renderLobbyTeams();
+                    } else if (gameState.status === 'question') {
+                        updateLiveAnswerCounter();
+                    }
                 };
-                playSfx(['E5', 'G5'], '16n');
-                showToast(`انضم فريق: ${teams[conn.peer].name}`, 'success');
-                renderLobbyTeams();
-
-                // Sync current state to late joiner
-                conn.send({
-                    type: 'JOIN_ACK',
-                    status: gameState.status,
-                    score: teams[conn.peer].score
+                onValue(teamsRef, teamsCallback, (err) => {
+                    console.error('Teams listener error:', err);
+                    showToast('حدث خطأ أثناء متابعة انضمام الجروبات.', 'error');
                 });
+                activeListeners.push({ refObj: teamsRef, callback: teamsCallback });
+
+            } catch (err) {
+                console.error('Error creating room:', err);
+                setConnStatus('offline', 'تعذر إنشاء الغرفة');
+                showToast('تعذر إنشاء الغرفة على قاعدة البيانات. تأكد من صلاحيات الكتابة في Firebase.', 'error');
             }
+        };
 
-            if (data.type === 'ANSWER') {
-                const t = teams[conn.peer];
-                if (!t || gameState.status !== 'question') return;
-                if (t.answeredQ === gameState.qIndex) return; // Prevent duplicate
-
-                t.answeredQ = gameState.qIndex;
-                t.answerIdx = data.optionIndex;
-                t.timeMs = Math.max(150, Number(data.timeTakenMs) || 1000);
-
-                updateLiveAnswerCounter();
+        async function syncBrandingToRoom() {
+            if (!db || !roomCode || role !== 'host') return;
+            try {
+                await update(ref(db, `rooms/${roomCode}/branding`), {
+                    confName: appSettings.confName,
+                    confSub: appSettings.confSub,
+                    logoDataUrl: appSettings.logoDataUrl || ''
+                });
+            } catch (e) {
+                console.warn('Branding sync skipped:', e);
             }
         }
 
@@ -1020,9 +1122,10 @@
 
             if (list.length === 0) {
                 grid.innerHTML = `
-                    <div class="col-span-full flex flex-col items-center justify-center py-8 text-slate-500">
+                    <div id="lobby-empty-placeholder" class="col-span-full flex flex-col items-center justify-center py-8 text-slate-500">
                         <i class="fa-solid fa-users-rays text-4xl mb-3 animate-pulse text-slate-600"></i>
                         <p class="font-bold text-sm">لم ينضم أي جروب بعد...</p>
+                        <p class="text-xs mt-1">تأكد من أن حالة الاتصال في الأعلى "متصل بالسحابة"</p>
                     </div>`;
                 return;
             }
@@ -1030,7 +1133,7 @@
             grid.innerHTML = list.map(t => `
                 <div class="bg-slate-900 border border-amber-400/40 rounded-2xl p-4 flex items-center justify-between shadow-lg animate-slide-up">
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="text-3xl shrink-0">${t.icon}</span>
+                        <span class="text-3xl shrink-0">${t.icon || '🦁'}</span>
                         <span class="font-black text-white text-base truncate">${escapeHtml(t.name)}</span>
                     </div>
                     <button onclick="kickTeam('${t.id}')" class="text-slate-500 hover:text-rose-400 p-1.5 transition" title="إزالة">
@@ -1040,14 +1143,15 @@
             `).join('');
         }
 
-        function kickTeam(peerId) {
-            if (hostConnections[peerId]) {
-                hostConnections[peerId].close();
-                delete hostConnections[peerId];
+        window.kickTeam = async function (teamId) {
+            if (!db || !roomCode) return;
+            try {
+                await remove(ref(db, `rooms/${roomCode}/teams/${teamId}`));
+                showToast('تمت إزالة الفريق من الغرفة.', 'info');
+            } catch (e) {
+                showToast('تعذر إزالة الفريق.', 'error');
             }
-            delete teams[peerId];
-            renderLobbyTeams();
-        }
+        };
 
         function updateLiveAnswerCounter() {
             const list = Object.values(teams);
@@ -1092,25 +1196,35 @@
             }
         }
 
-        function hostStartQuiz() {
+        window.hostStartQuiz = async function () {
+            if (!ensureDbReady()) return;
             if (appSettings.questions.length === 0) {
                 showToast('أضف سؤالاً واحداً على الأقل من الإعدادات!', 'error');
                 return;
             }
-            Object.values(teams).forEach((t, i) => {
-                t.score = 0;
-                t.lastGain = 0;
-                t.prevRank = i + 1;
-                t.answeredQ = -1;
-            });
-            pushQuestionToAll(0);
-        }
 
-        function pushQuestionToAll(index) {
+            try {
+                const updates = {};
+                Object.keys(teams).forEach((tId, i) => {
+                    updates[`rooms/${roomCode}/teams/${tId}/score`] = 0;
+                    updates[`rooms/${roomCode}/teams/${tId}/lastGain`] = 0;
+                    updates[`rooms/${roomCode}/teams/${tId}/prevRank`] = i + 1;
+                    updates[`rooms/${roomCode}/teams/${tId}/answeredQ`] = -1;
+                    updates[`rooms/${roomCode}/teams/${tId}/answerIdx`] = null;
+                    updates[`rooms/${roomCode}/teams/${tId}/timeMs`] = 0;
+                });
+                await update(ref(db), updates);
+                await pushQuestionToAll(0);
+            } catch (err) {
+                console.error('Start quiz error:', err);
+                showToast('تعذر بدء المسابقة، تحقق من الاتصال بقاعدة البيانات.', 'error');
+            }
+        };
+
+        async function pushQuestionToAll(index) {
             const q = appSettings.questions[index];
             gameState.status = 'question';
             gameState.qIndex = index;
-            gameState.qStartTime = Date.now();
 
             setHostSubView('question');
             playSfx(['C5', 'E5']);
@@ -1130,15 +1244,24 @@
                 document.getElementById(`host-opt-votes-${i}`).classList.add('hidden');
             }
 
-            // Send question to all connected Leader phones
-            broadcastToPlayers({
-                type: 'QUESTION',
-                qIndex: index,
-                totalQ: appSettings.questions.length,
-                text: q.text,
-                options: q.options,
-                time: q.time
-            });
+            try {
+                await update(ref(db, `rooms/${roomCode}`), {
+                    status: 'question',
+                    qIndex: index,
+                    roundResults: null,
+                    currentQuestion: {
+                        qIndex: index,
+                        totalQ: appSettings.questions.length,
+                        text: q.text,
+                        options: q.options,
+                        time: q.time,
+                        pushedAt: Date.now()
+                    }
+                });
+            } catch (err) {
+                console.error('Push question error:', err);
+                showToast('تعذر إرسال السؤال للفرق، تحقق من الشبكة.', 'error');
+            }
 
             // Countdown Timer
             clearInterval(timerInterval);
@@ -1161,8 +1284,10 @@
             }, 1000);
         }
 
-        function hostRevealAnswer() {
+        window.hostRevealAnswer = async function () {
             clearInterval(timerInterval);
+            if (!ensureDbReady()) return;
+
             const qIdx = gameState.qIndex;
             const q = appSettings.questions[qIdx];
             const totalTimeMs = q.time * 1000;
@@ -1171,12 +1296,22 @@
             setHostSubView('reveal');
             playSfx(['G4', 'B4', 'D5', 'G5'], '4n');
 
-            // Save previous ranks
-            const prevSorted = Object.values(teams).sort((a, b) => b.score - a.score);
+            // Refresh latest team answers from DB
+            try {
+                const snap = await get(ref(db, `rooms/${roomCode}/teams`));
+                if (snap.exists()) {
+                    teams = snap.val() || {};
+                }
+            } catch (e) {
+                console.warn('Could not refresh teams before reveal:', e);
+            }
+
+            const prevSorted = Object.values(teams).sort((a, b) => (b.score || 0) - (a.score || 0));
             prevSorted.forEach((t, idx) => t.prevRank = idx + 1);
 
             const votes = [0, 0, 0, 0];
             const breakdown = [];
+            const dbUpdates = {};
 
             Object.values(teams).forEach(t => {
                 const answered = t.answeredQ === qIdx;
@@ -1187,41 +1322,54 @@
                     votes[t.answerIdx]++;
                     if (t.answerIdx === q.correct) {
                         correct = true;
-                        const clamped = Math.min(Math.max(t.timeMs, 150), totalTimeMs);
+                        const clamped = Math.min(Math.max(t.timeMs || 1000, 150), totalTimeMs);
                         gain = Math.round(1000 * (1 - (clamped / (2 * totalTimeMs))));
                     }
                 }
 
-                t.score += gain;
+                const updatedScore = (t.score || 0) + gain;
+                t.score = updatedScore;
                 t.lastGain = gain;
+
+                dbUpdates[`rooms/${roomCode}/teams/${t.id}/score`] = updatedScore;
+                dbUpdates[`rooms/${roomCode}/teams/${t.id}/lastGain`] = gain;
 
                 breakdown.push({
                     name: t.name,
-                    icon: t.icon,
+                    icon: t.icon || '🦁',
                     answered,
                     correct,
-                    sec: answered ? (t.timeMs / 1000).toFixed(2) : null,
+                    sec: answered ? ((t.timeMs || 0) / 1000).toFixed(2) : null,
                     gain
                 });
             });
 
-            // Calculate new ranks & send individual results to each Leader phone
-            const newSorted = Object.values(teams).sort((a, b) => b.score - a.score);
+            const newSorted = Object.values(teams).sort((a, b) => (b.score || 0) - (a.score || 0));
+            const roundResultsMap = {};
             newSorted.forEach((t, idx) => {
                 const rank = idx + 1;
-                const conn = hostConnections[t.id];
-                if (conn && conn.open) {
-                    conn.send({
-                        type: 'ROUND_RESULT',
-                        correct: t.lastGain > 0,
-                        gain: t.lastGain,
-                        totalScore: t.score,
-                        rank: rank,
-                        totalTeams: newSorted.length,
-                        verse: q.verse || ''
-                    });
-                }
+                dbUpdates[`rooms/${roomCode}/teams/${t.id}/prevRank`] = rank;
+                roundResultsMap[t.id] = {
+                    qIndex: qIdx,
+                    correct: (t.lastGain || 0) > 0,
+                    gain: t.lastGain || 0,
+                    totalScore: t.score || 0,
+                    rank: rank,
+                    totalTeams: newSorted.length,
+                    verse: q.verse || '',
+                    timestamp: Date.now()
+                };
             });
+
+            dbUpdates[`rooms/${roomCode}/status`] = 'reveal';
+            dbUpdates[`rooms/${roomCode}/roundResults`] = roundResultsMap;
+
+            try {
+                await update(ref(db), dbUpdates);
+            } catch (err) {
+                console.error('Reveal answer update error:', err);
+                showToast('حدث خطأ أثناء إرسال النتائج للفرق.', 'error');
+            }
 
             // Highlight correct option on Big Screen
             for (let i = 0; i < 4; i++) {
@@ -1264,15 +1412,21 @@
                     </div>
                 `).join('');
             }
-        }
+        };
 
-        function hostShowLeaderboard() {
+        window.hostShowLeaderboard = async function () {
             gameState.status = 'leaderboard';
             setHostSubView('leaderboard');
             playSfx(['E4', 'G4', 'C5']);
 
-            const sorted = Object.values(teams).sort((a, b) => b.score - a.score);
-            const topScore = Math.max(...sorted.map(t => t.score), 1000);
+            try {
+                if (db && roomCode) {
+                    await update(ref(db, `rooms/${roomCode}`), { status: 'leaderboard' });
+                }
+            } catch (e) {}
+
+            const sorted = Object.values(teams).sort((a, b) => (b.score || 0) - (a.score || 0));
+            const topScore = Math.max(...sorted.map(t => t.score || 0), 1000);
             const container = document.getElementById('leaderboard-rows');
 
             if (sorted.length === 0) {
@@ -1287,7 +1441,7 @@
                 if (diff > 0) trendHtml = `<span class="text-emerald-400 text-xs font-black">▲ +${diff}</span>`;
                 else if (diff < 0) trendHtml = `<span class="text-rose-400 text-xs font-black">▼ ${diff}</span>`;
 
-                const widthPct = Math.max(15, Math.round((t.score / topScore) * 100));
+                const widthPct = Math.max(15, Math.round(((t.score || 0) / topScore) * 100));
                 const rankColors = [
                     'from-amber-400 to-yellow-600 text-slate-950',
                     'from-slate-300 to-slate-400 text-slate-950',
@@ -1304,12 +1458,12 @@
                         <div class="flex-grow min-w-0">
                             <div class="flex items-center justify-between mb-1.5 gap-2">
                                 <div class="flex items-center gap-2 min-w-0">
-                                    <span class="text-xl">${t.icon}</span>
+                                    <span class="text-xl">${t.icon || '🦁'}</span>
                                     <span class="font-black text-white text-base sm:text-lg truncate">${escapeHtml(t.name)}</span>
                                 </div>
                                 <div class="flex items-center gap-2 shrink-0">
-                                    ${t.lastGain > 0 ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">+${t.lastGain}</span>` : ''}
-                                    <span class="text-lg sm:text-xl font-black text-amber-400">${t.score}</span>
+                                    ${(t.lastGain || 0) > 0 ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">+${t.lastGain}</span>` : ''}
+                                    <span class="text-lg sm:text-xl font-black text-amber-400">${t.score || 0}</span>
                                 </div>
                             </div>
                             <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden">
@@ -1319,18 +1473,18 @@
                     </div>
                 `;
             }).join('');
-        }
+        };
 
-        function hostNextStep() {
+        window.hostNextStep = function () {
             const next = gameState.qIndex + 1;
             if (next < appSettings.questions.length) {
                 pushQuestionToAll(next);
             } else {
                 hostShowFinalPodium();
             }
-        }
+        };
 
-        function hostShowFinalPodium() {
+        async function hostShowFinalPodium() {
             gameState.status = 'podium';
             setHostSubView('podium');
             playSfx(['C4', 'E4', 'G4', 'C5', 'E5', 'G5'], '4n');
@@ -1339,17 +1493,17 @@
                 confetti({ particleCount: 160, spread: 85, origin: { y: 0.6 } });
             }
 
-            const sorted = Object.values(teams).sort((a, b) => b.score - a.score);
-            sorted.forEach((t, idx) => {
-                const conn = hostConnections[t.id];
-                if (conn && conn.open) {
-                    conn.send({
-                        type: 'GAME_OVER',
-                        rank: idx + 1,
-                        totalScore: t.score
+            const sorted = Object.values(teams).sort((a, b) => (b.score || 0) - (a.score || 0));
+
+            try {
+                if (db && roomCode) {
+                    const updates = { [`rooms/${roomCode}/status`]: 'podium' };
+                    sorted.forEach((t, idx) => {
+                        updates[`rooms/${roomCode}/teams/${t.id}/finalRank`] = idx + 1;
                     });
+                    await update(ref(db), updates);
                 }
-            });
+            } catch (e) {}
 
             const stage = document.getElementById('podium-stage');
             const slots = [
@@ -1364,9 +1518,9 @@
                     <div class="flex flex-col items-center w-full md:w-1/3">
                         <div class="text-4xl mb-2 animate-float">${s.medal}</div>
                         <div class="bg-slate-900/95 border ${s.border} px-4 py-2.5 rounded-2xl mb-3 shadow-xl w-full">
-                            <span class="text-2xl block">${s.team.icon}</span>
+                            <span class="text-2xl block">${s.team.icon || '🦁'}</span>
                             <span class="font-black text-white text-lg block truncate">${escapeHtml(s.team.name)}</span>
-                            <span class="text-amber-400 font-extrabold text-sm">${s.team.score} نقطة</span>
+                            <span class="text-amber-400 font-extrabold text-sm">${s.team.score || 0} نقطة</span>
                         </div>
                         <div class="w-full ${s.h} rounded-t-3xl bg-gradient-to-b ${s.bg} flex items-center justify-center shadow-2xl">
                             <span class="text-5xl font-black text-slate-950/80">#${s.rank}</span>
@@ -1379,8 +1533,8 @@
             if (sorted.length > 3) {
                 runnersUp.innerHTML = sorted.slice(3).map((t, i) => `
                     <div class="flex items-center justify-between px-5 py-3 rounded-xl bg-slate-900/80 border border-white/10">
-                        <span class="font-bold text-slate-200">#${i + 4} ${t.icon} ${escapeHtml(t.name)}</span>
-                        <span class="font-black text-amber-400">${t.score} نقطة</span>
+                        <span class="font-bold text-slate-200">#${i + 4} ${t.icon || '🦁'} ${escapeHtml(t.name)}</span>
+                        <span class="font-black text-amber-400">${t.score || 0} نقطة</span>
                     </div>
                 `).join('');
             } else {
@@ -1388,183 +1542,242 @@
             }
         }
 
-        function hostBackToLobby() {
+        window.hostBackToLobby = async function () {
             gameState.status = 'lobby';
             gameState.qIndex = 0;
             setHostSubView('lobby');
-            broadcastToPlayers({ type: 'RETURN_LOBBY' });
-        }
+            try {
+                if (db && roomCode) {
+                    await update(ref(db, `rooms/${roomCode}`), {
+                        status: 'lobby',
+                        qIndex: 0,
+                        currentQuestion: null,
+                        roundResults: null
+                    });
+                }
+            } catch (e) {}
+        };
 
         // --- 5. PLAYER / GROUP LEADER FLOW ---
-        function openPlayerJoinScreen() {
+        window.openPlayerJoinScreen = function () {
             role = 'player';
+            cleanupRoomListeners();
             switchScreen('screen-player');
             document.getElementById('player-join-card').classList.remove('hidden');
             document.getElementById('player-game-card').classList.add('hidden');
-        }
+        };
 
-        function selectTeamIcon(btn, icon) {
+        window.selectTeamIcon = function (btn, icon) {
             selectedIcon = icon;
             document.querySelectorAll('.icon-choice').forEach(el => {
                 el.className = 'icon-choice p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-2xl';
             });
             btn.className = 'icon-choice p-2.5 rounded-xl bg-amber-500/20 border-2 border-amber-400 text-2xl';
-        }
+        };
 
-        function connectPlayerToHost(e) {
+        window.connectPlayerToHost = async function (e) {
             e.preventDefault();
-            const pin = document.getElementById('player-pin-input').value.trim();
+            if (!ensureDbReady()) return;
+
+            const pin = document.getElementById('player-pin-input').value.trim().replace(/\s+/g, '');
             const name = document.getElementById('player-name-input').value.trim();
-            if (pin.length !== 4 || !name) {
+            if (!/^\d{4}$/.test(pin) || !name) {
                 showToast('أدخل كود الغرفة المكون من 4 أرقام واسم الجروب.', 'error');
                 return;
             }
 
             myTeamName = name;
             roomCode = pin;
+            myTeamId = 'team_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+            myScore = 0;
+            lastProcessedRoundKey = '';
+
             const btn = document.getElementById('btn-player-connect');
             btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري الاتصال بالغرفة...</span>`;
-            setConnStatus('connecting', 'جاري الاتصال بالشاشة...');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري التحقق من الغرفة...</span>`;
+            setConnStatus('connecting', 'جاري التحقق من الكود...');
 
-            if (peer) peer.destroy();
-            peer = new Peer({ debug: 1 });
+            try {
+                const roomRef = ref(db, `rooms/${pin}`);
+                const snap = await get(roomRef);
 
-            peer.on('open', () => {
-                hostConn = peer.connect(PEER_PREFIX + pin, { reliable: true });
+                if (!snap.exists()) {
+                    setConnStatus('offline', 'الكود غير صحيح');
+                    showToast('هذا الكود غير صحيح، يرجى التأكد من كود الغرفة الظاهر على الشاشة الرئيسية.', 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = `<span>دخول المسابقة الآن</span> <i class="fa-solid fa-arrow-left"></i>`;
+                    return;
+                }
 
-                const timeoutId = setTimeout(() => {
-                    if (!hostConn || !hostConn.open) {
-                        setConnStatus('offline', 'فشل الاتصال');
-                        showToast('لم يتم العثور على غرفة بهذا الكود! تأكد من الرقم الظاهر على الشاشة.', 'error');
-                        btn.disabled = false;
-                        btn.innerHTML = `<span>دخول المسابقة الآن</span> <i class="fa-solid fa-arrow-left"></i>`;
+                const roomData = snap.val();
+
+                // Register team in Realtime Database
+                await set(ref(db, `rooms/${pin}/teams/${myTeamId}`), {
+                    id: myTeamId,
+                    name: myTeamName.slice(0, 22),
+                    icon: selectedIcon,
+                    score: 0,
+                    lastGain: 0,
+                    prevRank: 1,
+                    answeredQ: -1,
+                    answerIdx: null,
+                    timeMs: 0,
+                    joinedAt: Date.now()
+                });
+
+                if (roomData.branding) {
+                    appSettings.confName = roomData.branding.confName || appSettings.confName;
+                    appSettings.confSub = roomData.branding.confSub || appSettings.confSub;
+                    appSettings.logoDataUrl = roomData.branding.logoDataUrl || '';
+                    applyBrandingToUI();
+                }
+
+                setConnStatus('online', 'متصل بالغرفة');
+                document.getElementById('player-badge-icon').textContent = selectedIcon;
+                document.getElementById('player-badge-name').textContent = myTeamName;
+                document.getElementById('player-badge-score').textContent = '0';
+                document.getElementById('player-join-card').classList.add('hidden');
+                document.getElementById('player-game-card').classList.remove('hidden');
+                setPlayerSubView('p-sub-lobby');
+                playSfx(['C5', 'G5']);
+
+                // Listen to room state changes (branding, questions, reveal results, podium)
+                cleanupRoomListeners();
+                const roomCallback = (roomSnap) => {
+                    if (!roomSnap.exists()) {
+                        showToast('تم إغلاق الغرفة من الشاشة الرئيسية.', 'warning');
+                        setPlayerSubView('p-sub-lobby');
+                        return;
                     }
-                }, 8000);
-
-                hostConn.on('open', () => {
-                    clearTimeout(timeoutId);
-                    setConnStatus('online', 'متصل بالشاشة الرئيسية');
-                    hostConn.send({
-                        type: 'JOIN',
-                        name: myTeamName,
-                        icon: selectedIcon
-                    });
-
-                    document.getElementById('player-badge-icon').textContent = selectedIcon;
-                    document.getElementById('player-badge-name').textContent = myTeamName;
-                    document.getElementById('player-join-card').classList.add('hidden');
-                    document.getElementById('player-game-card').classList.remove('hidden');
-                    setPlayerSubView('p-sub-lobby');
-                    playSfx(['C5', 'G5']);
-                });
-
-                hostConn.on('data', (msg) => {
-                    handleDataFromHost(msg);
-                });
-
-                hostConn.on('close', () => {
+                    handleRoomSnapshotForPlayer(roomSnap.val());
+                };
+                onValue(roomRef, roomCallback, (err) => {
+                    console.error('Player room listener error:', err);
                     setConnStatus('offline', 'انقطع الاتصال');
-                    showToast('تم إغلاق الغرفة من الشاشة الرئيسية.', 'warning');
                 });
-            });
+                activeListeners.push({ refObj: roomRef, callback: roomCallback });
 
-            peer.on('error', (err) => {
-                console.error(err);
+            } catch (err) {
+                console.error('Join room error:', err);
                 setConnStatus('offline', 'خطأ في الاتصال');
-                showToast('تأكد من كود الغرفة واتصالك بالإنترنت.', 'error');
+                showToast('تعذر الاتصال بقاعدة البيانات، تأكد من الإنترنت أو إعدادات Firebase.', 'error');
+            } finally {
                 btn.disabled = false;
                 btn.innerHTML = `<span>دخول المسابقة الآن</span> <i class="fa-solid fa-arrow-left"></i>`;
-            });
-        }
+            }
+        };
 
-        function handleDataFromHost(msg) {
-            if (!msg || !msg.type) return;
+        function handleRoomSnapshotForPlayer(roomData) {
+            if (!roomData) return;
 
-            if (msg.type === 'BRANDING') {
-                appSettings.confName = msg.confName || appSettings.confName;
-                appSettings.confSub = msg.confSub || appSettings.confSub;
-                appSettings.logoDataUrl = msg.logoDataUrl || '';
+            if (roomData.branding) {
+                appSettings.confName = roomData.branding.confName || appSettings.confName;
+                appSettings.confSub = roomData.branding.confSub || appSettings.confSub;
+                appSettings.logoDataUrl = roomData.branding.logoDataUrl || '';
                 applyBrandingToUI();
             }
 
-            if (msg.type === 'QUESTION') {
-                currentQuestionPayload = msg;
-                answeredCurrent = false;
-                localQuestionStartTime = Date.now();
-
-                document.getElementById('p-q-num').textContent = `السؤال ${msg.qIndex + 1} من ${msg.totalQ}`;
-                document.getElementById('p-q-text').textContent = msg.text;
-                for (let i = 0; i < 4; i++) {
-                    document.getElementById(`p-opt-${i}`).textContent = msg.options[i];
-                }
-                setPlayerSubView('p-sub-question');
-                playSfx(['E5'], '16n');
-            }
-
-            if (msg.type === 'ROUND_RESULT') {
-                myScore = msg.totalScore;
+            // Update own score badge if available
+            if (roomData.teams && roomData.teams[myTeamId]) {
+                const me = roomData.teams[myTeamId];
+                myScore = me.score || 0;
                 document.getElementById('player-badge-score').textContent = myScore;
-
-                const iconBox = document.getElementById('p-res-icon');
-                const titleEl = document.getElementById('p-res-title');
-                const ptsEl = document.getElementById('p-res-points');
-
-                if (msg.correct) {
-                    iconBox.className = 'w-20 h-20 mx-auto mb-3 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-5xl';
-                    iconBox.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
-                    titleEl.textContent = 'إجابة صحيحة وسريعة!';
-                    titleEl.className = 'text-2xl font-black text-emerald-400 mb-1';
-                    ptsEl.textContent = `+${msg.gain} نقطة`;
-                    playSfx(['G4', 'C5'], '8n');
-                } else {
-                    iconBox.className = 'w-20 h-20 mx-auto mb-3 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-5xl';
-                    iconBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i>`;
-                    titleEl.textContent = 'إجابة غير صحيحة';
-                    titleEl.className = 'text-2xl font-black text-rose-400 mb-1';
-                    ptsEl.textContent = '+0 نقطة';
-                }
-
-                const verseEl = document.getElementById('p-res-verse');
-                if (msg.verse) {
-                    verseEl.textContent = msg.verse;
-                    verseEl.classList.remove('hidden');
-                } else {
-                    verseEl.classList.add('hidden');
-                }
-
-                document.getElementById('p-res-rank').textContent = `المركز #${msg.rank} من ${msg.totalTeams}`;
-                setPlayerSubView('p-sub-result');
             }
 
-            if (msg.type === 'GAME_OVER') {
-                document.getElementById('p-final-rank').textContent = `المركز #${msg.rank}`;
-                document.getElementById('p-final-score').textContent = `المجموع: ${msg.totalScore} نقطة`;
-                setPlayerSubView('p-sub-finished');
-            }
+            const status = roomData.status;
 
-            if (msg.type === 'RETURN_LOBBY') {
-                myScore = 0;
-                document.getElementById('player-badge-score').textContent = '0';
+            if (status === 'lobby') {
+                answeredCurrent = false;
+                lastProcessedRoundKey = '';
                 setPlayerSubView('p-sub-lobby');
+            } else if (status === 'question' && roomData.currentQuestion) {
+                const q = roomData.currentQuestion;
+                const isNewQuestion = !currentQuestionPayload || currentQuestionPayload.qIndex !== q.qIndex || currentQuestionPayload.pushedAt !== q.pushedAt;
+
+                if (isNewQuestion) {
+                    currentQuestionPayload = q;
+                    answeredCurrent = false;
+                    localQuestionStartTime = Date.now();
+
+                    document.getElementById('p-q-num').textContent = `السؤال ${q.qIndex + 1} من ${q.totalQ}`;
+                    document.getElementById('p-q-text').textContent = q.text;
+                    for (let i = 0; i < 4; i++) {
+                        document.getElementById(`p-opt-${i}`).textContent = q.options[i];
+                    }
+                    setPlayerSubView('p-sub-question');
+                    playSfx(['E5'], '16n');
+                } else if (!answeredCurrent) {
+                    setPlayerSubView('p-sub-question');
+                }
+            } else if (status === 'reveal') {
+                const res = roomData.roundResults && roomData.roundResults[myTeamId];
+                if (res) {
+                    const roundKey = `${res.qIndex}_${res.timestamp || ''}`;
+                    const shouldPlaySound = roundKey !== lastProcessedRoundKey;
+                    lastProcessedRoundKey = roundKey;
+
+                    const iconBox = document.getElementById('p-res-icon');
+                    const titleEl = document.getElementById('p-res-title');
+                    const ptsEl = document.getElementById('p-res-points');
+
+                    if (res.correct) {
+                        iconBox.className = 'w-20 h-20 mx-auto mb-3 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-5xl';
+                        iconBox.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+                        titleEl.textContent = 'إجابة صحيحة وسريعة!';
+                        titleEl.className = 'text-2xl font-black text-emerald-400 mb-1';
+                        ptsEl.textContent = `+${res.gain} نقطة`;
+                        if (shouldPlaySound) playSfx(['G4', 'C5'], '8n');
+                    } else {
+                        iconBox.className = 'w-20 h-20 mx-auto mb-3 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-5xl';
+                        iconBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i>`;
+                        titleEl.textContent = 'إجابة غير صحيحة';
+                        titleEl.className = 'text-2xl font-black text-rose-400 mb-1';
+                        ptsEl.textContent = '+0 نقطة';
+                    }
+
+                    const verseEl = document.getElementById('p-res-verse');
+                    if (res.verse) {
+                        verseEl.textContent = res.verse;
+                        verseEl.classList.remove('hidden');
+                    } else {
+                        verseEl.classList.add('hidden');
+                    }
+
+                    document.getElementById('p-res-rank').textContent = `المركز #${res.rank} من ${res.totalTeams}`;
+                    setPlayerSubView('p-sub-result');
+                }
+            } else if (status === 'podium') {
+                const me = roomData.teams && roomData.teams[myTeamId];
+                const rank = me && me.finalRank ? me.finalRank : 1;
+                const score = me && typeof me.score === 'number' ? me.score : myScore;
+                document.getElementById('p-final-rank').textContent = `المركز #${rank}`;
+                document.getElementById('p-final-score').textContent = `المجموع: ${score} نقطة`;
+                setPlayerSubView('p-sub-finished');
             }
         }
 
-        function sendPlayerAnswer(optionIndex) {
-            if (answeredCurrent || !hostConn || !hostConn.open) return;
+        window.sendPlayerAnswer = async function (optionIndex) {
+            if (answeredCurrent || !db || !roomCode || !myTeamId) return;
             answeredCurrent = true;
 
             const timeTakenMs = Math.max(150, Date.now() - localQuestionStartTime);
+            const qIdx = currentQuestionPayload ? currentQuestionPayload.qIndex : 0;
+
             document.getElementById('p-speed-msg').textContent = `زمن الاستجابة: ${(timeTakenMs / 1000).toFixed(2)} ثانية`;
             setPlayerSubView('p-sub-locked');
             playSfx(['G5'], '16n');
 
-            hostConn.send({
-                type: 'ANSWER',
-                optionIndex: optionIndex,
-                timeTakenMs: timeTakenMs
-            });
-        }
+            try {
+                await update(ref(db, `rooms/${roomCode}/teams/${myTeamId}`), {
+                    answeredQ: qIdx,
+                    answerIdx: optionIndex,
+                    timeMs: timeTakenMs
+                });
+            } catch (err) {
+                console.error('Send answer error:', err);
+                showToast('تعذر إرسال الإجابة، تأكد من الاتصال بالإنترنت.', 'error');
+            }
+        };
 
         function setPlayerSubView(id) {
             ['p-sub-lobby', 'p-sub-question', 'p-sub-locked', 'p-sub-result', 'p-sub-finished'].forEach(v => {
@@ -1573,33 +1786,37 @@
             document.getElementById(id).classList.remove('hidden');
         }
 
-        // --- 6. CUSTOMIZATION MODAL (QUESTIONS, VERSES, BRANDING) ---
-        function openSettingsModal() {
+        // --- 6. CUSTOMIZATION MODAL (QUESTIONS, VERSES, BRANDING, CLOUD) ---
+        window.openSettingsModal = function () {
             document.getElementById('brand-name-input').value = appSettings.confName;
             document.getElementById('brand-sub-input').value = appSettings.confSub;
+            document.getElementById('brand-logo-url-input').value = appSettings.logoDataUrl && appSettings.logoDataUrl.startsWith('http') ? appSettings.logoDataUrl : '';
             updateBrandPreviewBox();
             renderSettingsQuestions();
-            document.getElementById('modal-settings').classList.remove('hidden');
-        }
 
-        function closeSettingsModal() {
+            const cfg = appSettings.firebaseConfig || DEFAULT_FIREBASE_CONFIG;
+            document.getElementById('fb-db-url').value = cfg.databaseURL || '';
+            document.getElementById('fb-api-key').value = cfg.apiKey || '';
+            document.getElementById('fb-project-id').value = cfg.projectId || '';
+
+            document.getElementById('modal-settings').classList.remove('hidden');
+        };
+
+        window.closeSettingsModal = function () {
             document.getElementById('modal-settings').classList.add('hidden');
             document.getElementById('host-total-q').textContent = appSettings.questions.length;
-        }
+        };
 
-        function switchSettingsTab(tab) {
-            const isQ = tab === 'questions';
-            document.getElementById('tab-content-questions').classList.toggle('hidden', !isQ);
-            document.getElementById('tab-content-branding').classList.toggle('hidden', isQ);
-
-            document.getElementById('tab-btn-questions').className = isQ
-                ? 'px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm bg-slate-900 text-amber-400 border-t border-x border-slate-700'
-                : 'px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white';
-
-            document.getElementById('tab-btn-branding').className = !isQ
-                ? 'px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm bg-slate-900 text-amber-400 border-t border-x border-slate-700'
-                : 'px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white';
-        }
+        window.switchSettingsTab = function (tab) {
+            const tabs = ['questions', 'branding', 'cloud'];
+            tabs.forEach(t => {
+                const active = t === tab;
+                document.getElementById(`tab-content-${t}`).classList.toggle('hidden', !active);
+                document.getElementById(`tab-btn-${t}`).className = active
+                    ? 'px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm bg-slate-900 text-amber-400 border-t border-x border-slate-700'
+                    : 'px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm text-slate-400 hover:text-white';
+            });
+        };
 
         function renderSettingsQuestions() {
             document.getElementById('settings-q-count').textContent = appSettings.questions.length;
@@ -1633,7 +1850,7 @@
             `).join('');
         }
 
-        function saveQuestionItem(e) {
+        window.saveQuestionItem = function (e) {
             e.preventDefault();
             const editIdx = parseInt(document.getElementById('q-edit-idx').value, 10);
             const text = document.getElementById('field-q-text').value.trim();
@@ -1660,9 +1877,9 @@
             persistSettings();
             resetQuestionEditor();
             renderSettingsQuestions();
-        }
+        };
 
-        function editQuestionItem(idx) {
+        window.editQuestionItem = function (idx) {
             const q = appSettings.questions[idx];
             document.getElementById('q-edit-idx').value = idx;
             document.getElementById('q-editor-heading').innerHTML = `<i class="fa-solid fa-pen ml-1"></i> تعديل السؤال #${idx + 1}`;
@@ -1675,16 +1892,16 @@
             }
             const radios = document.querySelectorAll('input[name="q-correct"]');
             if (radios[q.correct]) radios[q.correct].checked = true;
-        }
+        };
 
-        function resetQuestionEditor() {
+        window.resetQuestionEditor = function () {
             document.getElementById('q-editor-form').reset();
             document.getElementById('q-edit-idx').value = '-1';
             document.getElementById('q-editor-heading').innerHTML = `<i class="fa-solid fa-plus-circle ml-1"></i> إضافة سؤال جديد`;
             document.getElementById('btn-cancel-q-edit').classList.add('hidden');
-        }
+        };
 
-        function deleteQuestionItem(idx) {
+        window.deleteQuestionItem = function (idx) {
             if (appSettings.questions.length <= 1) {
                 showToast('يجب الإبقاء على سؤال واحد على الأقل', 'warning');
                 return;
@@ -1692,10 +1909,10 @@
             appSettings.questions.splice(idx, 1);
             persistSettings();
             renderSettingsQuestions();
-        }
+        };
 
         // Logo Compression & Upload from Phone Gallery
-        function handleLogoUpload(event) {
+        window.handleLogoUpload = function (event) {
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
@@ -1711,51 +1928,89 @@
                     canvas.height = h;
                     canvas.getContext('2d').drawImage(img, 0, 0, w, h);
                     appSettings.logoDataUrl = canvas.toDataURL('image/png', 0.85);
+                    document.getElementById('brand-logo-url-input').value = '';
                     updateBrandPreviewBox();
                     showToast('تم تحميل اللوجو! اضغط حفظ وتطبيق الهوية البصرية.', 'success');
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
-        }
+        };
 
-        function clearBrandLogo() {
+        window.handleLogoUrlChange = function (event) {
+            const urlVal = event.target.value.trim();
+            if (urlVal) {
+                appSettings.logoDataUrl = urlVal;
+                updateBrandPreviewBox();
+            }
+        };
+
+        window.clearBrandLogo = function () {
             appSettings.logoDataUrl = '';
+            document.getElementById('brand-logo-url-input').value = '';
             updateBrandPreviewBox();
-        }
+        };
 
         function updateBrandPreviewBox() {
             const box = document.getElementById('brand-logo-preview');
             if (appSettings.logoDataUrl) {
-                box.innerHTML = `<img src="${appSettings.logoDataUrl}" class="w-full h-full object-cover">`;
+                box.innerHTML = `<img src="${escapeHtml(appSettings.logoDataUrl)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-image text-slate-600 text-2xl\\'></i>'">`;
             } else {
                 box.innerHTML = `<i class="fa-solid fa-image text-slate-600 text-2xl"></i>`;
             }
         }
 
-        function applyThemePreset(themeName) {
+        window.applyThemePreset = function (themeName) {
             appSettings.theme = themeName;
             applyBrandingToUI();
-        }
+        };
 
-        function saveBrandingSettings() {
+        window.saveBrandingSettings = function () {
             const nameVal = document.getElementById('brand-name-input').value.trim();
             const subVal = document.getElementById('brand-sub-input').value.trim();
+            const urlVal = document.getElementById('brand-logo-url-input').value.trim();
+
             if (nameVal) appSettings.confName = nameVal;
             if (subVal) appSettings.confSub = subVal;
+            if (urlVal) appSettings.logoDataUrl = urlVal;
 
             persistSettings();
             applyBrandingToUI();
-            broadcastToPlayers({
-                type: 'BRANDING',
-                confName: appSettings.confName,
-                confSub: appSettings.confSub,
-                logoDataUrl: appSettings.logoDataUrl
-            });
+            syncBrandingToRoom();
             showToast('تم حفظ وتطبيق تصميم المؤتمر بنجاح!', 'success');
-        }
+        };
 
-        function exportFullBackup() {
+        window.resetFirebaseToDefault = function () {
+            appSettings.firebaseConfig = { ...DEFAULT_FIREBASE_CONFIG };
+            document.getElementById('fb-db-url').value = DEFAULT_FIREBASE_CONFIG.databaseURL;
+            document.getElementById('fb-api-key').value = DEFAULT_FIREBASE_CONFIG.apiKey;
+            document.getElementById('fb-project-id').value = DEFAULT_FIREBASE_CONFIG.projectId;
+            persistSettings();
+            initFirebaseInstance();
+            showToast('تمت استعادة إعدادات قاعدة البيانات الافتراضية.', 'info');
+        };
+
+        window.saveAndReconnectFirebase = function () {
+            const dbUrl = document.getElementById('fb-db-url').value.trim();
+            const apiKey = document.getElementById('fb-api-key').value.trim();
+            const projectId = document.getElementById('fb-project-id').value.trim();
+
+            if (!dbUrl || !dbUrl.startsWith('https://')) {
+                showToast('يرجى إدخال رابط صحيح لقاعدة البيانات يبدأ بـ https://', 'error');
+                return;
+            }
+
+            appSettings.firebaseConfig = {
+                databaseURL: dbUrl,
+                apiKey: apiKey || DEFAULT_FIREBASE_CONFIG.apiKey,
+                projectId: projectId || DEFAULT_FIREBASE_CONFIG.projectId
+            };
+            persistSettings();
+            initFirebaseInstance();
+            showToast('تم حفظ إعدادات قاعدة البيانات وإعادة الاتصال!', 'success');
+        };
+
+        window.exportFullBackup = function () {
             const jsonStr = JSON.stringify(appSettings, null, 2);
             const blob = new Blob([jsonStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -1767,9 +2022,9 @@
             a.remove();
             URL.revokeObjectURL(url);
             showToast('تم تنزيل ملف الإعدادات والأسئلة على هاتفك', 'success');
-        }
+        };
 
-        function importFullBackup(event) {
+        window.importFullBackup = function (event) {
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
@@ -1777,9 +2032,17 @@
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (parsed && Array.isArray(parsed.questions)) {
-                        appSettings = { ...appSettings, ...parsed };
+                        appSettings = {
+                            ...appSettings,
+                            ...parsed,
+                            firebaseConfig: {
+                                ...DEFAULT_FIREBASE_CONFIG,
+                                ...(parsed.firebaseConfig || {})
+                            }
+                        };
                         persistSettings();
                         applyBrandingToUI();
+                        initFirebaseInstance();
                         renderSettingsQuestions();
                         showToast('تم استيراد الأسئلة وتصميم المؤتمر بنجاح!', 'success');
                     } else {
@@ -1790,7 +2053,7 @@
                 }
             };
             reader.readAsText(file);
-        }
+        };
 
         // --- 7. NAVIGATION & UTILITIES ---
         function switchScreen(id) {
@@ -1801,27 +2064,32 @@
             document.getElementById('btn-exit').classList.toggle('hidden', id === 'screen-landing');
         }
 
-        function requestReturnHome() {
+        window.requestReturnHome = function () {
             if (!role) return;
             document.getElementById('exit-confirm-msg').textContent = role === 'host'
                 ? 'خروجك سيغلق الغرفة الحالية أمام قادة الجروبات.'
                 : 'هل تريد الخروج من المسابقة والعودة للصفحة الرئيسية؟';
             document.getElementById('modal-confirm-exit').classList.remove('hidden');
-            document.getElementById('btn-confirm-exit-yes').onclick = () => {
+            document.getElementById('btn-confirm-exit-yes').onclick = async () => {
                 closeExitModal();
                 clearInterval(timerInterval);
-                if (peer) { peer.destroy(); peer = null; }
+                cleanupRoomListeners();
+
+                if (role === 'host' && db && roomCode) {
+                    try { await remove(ref(db, `rooms/${roomCode}`)); } catch (e) {}
+                }
+
                 role = null;
-                setConnStatus('offline', 'جاهز للاتصال');
+                roomCode = '';
                 switchScreen('screen-landing');
             };
-        }
+        };
 
-        function closeExitModal() {
+        window.closeExitModal = function () {
             document.getElementById('modal-confirm-exit').classList.add('hidden');
-        }
+        };
 
-        function copyPageUrl() {
+        window.copyPageUrl = function () {
             const input = document.createElement('input');
             input.value = window.location.href;
             document.body.appendChild(input);
@@ -1829,7 +2097,7 @@
             document.execCommand('copy');
             input.remove();
             showToast('تم نسخ رابط المسابقة! أرسله لقادة الجروبات.', 'success');
-        }
+        };
 
         function showToast(msg, type = 'info') {
             const container = document.getElementById('toast-container');
